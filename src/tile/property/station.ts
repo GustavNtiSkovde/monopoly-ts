@@ -1,0 +1,1 @@
+import { Property } from "../../index.js";
