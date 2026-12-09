@@ -1,12 +1,14 @@
+import { Game } from "./index.js";
+
 export class Player {
 	private readonly _id: string;
 	private _name: string;
 	private _balance: number;
-	private _debt: number;
-	private _roundsInJail: number;
-	private _position: number;
-	private _inJail: boolean;
-	private _bankrupt: boolean;
+	private _debt = 0;
+	private _roundsInJail = 0;
+	private _position = 0;
+	private _inJail = false;
+	private _bankrupt = false;
 	private _propList: string[] = [];
 	private _savedCards: string[] = [];
 
@@ -14,11 +16,6 @@ export class Player {
 		this._id = id;
 		this._name = name;
 		this._balance = startingCash;
-		this._position = 0;
-		this._debt = 0;
-		this._roundsInJail = 0;
-		this._inJail = false;
-		this._bankrupt = false;
 	}
 
 	//======================================================================================================================================
@@ -125,5 +122,32 @@ export class Player {
 	// Methods
 	pay(): void {
 		
+	}
+
+	buy(): void {
+
+	}
+
+	canPay(): void {
+		
+	}
+
+	sell(): void {
+		
+	}
+
+	useCard(): void {
+		
+	}
+
+	freeFromJail(): void {
+		if (!this._inJail) {
+			if (this._roundsInJail >= 3) {
+				this._inJail == false
+			} // else if (Game.currentPairCount >= 1) {
+
+			//}
+				
+		}		
 	}
 }
