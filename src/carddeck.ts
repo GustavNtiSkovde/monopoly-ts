@@ -1,0 +1,40 @@
+import { Card } from "./index.js";
+
+export const CHANS_DECK: Card[] = [
+    new Card("advance-to", "Advance to Boardwalk", 39),
+    new Card("advance-to", "Advance to GO (Collect $200)", 0),
+    new Card("advance-to", "Advance to Illinois Avenue. If you pass GO, collect $200", 24),
+    new Card("advance-to", "Advance to St. Charles Place. If you pass GO, collect $200", 11),
+    new Card("advance-nearest", "Advance to the nearest Railroad", 5),
+    new Card("advance-nearest", "Advance to the nearest Railroad", 5),
+    new Card("advance-nearest", "Advance token to nearest Utility", 12),
+    new Card("collect", "Bank pays you dividend of $50", 50),
+    new Card("get-out-of-jail", "Get Out of Jail Free", 1),
+    new Card("move-back", "Go Back 3 Spaces", -3),
+    new Card("go-to-jail", "Go to Jail. Go directly to Jail, do not pass GO, do not collect $200", 10),
+    new Card("repairs", "Make general repairs on all your property. For each house pay $25. For each hotel pay $100", 25),
+    new Card("pay", "Speeding fine $15", -15),
+    new Card("advance-to", "Take a trip to Reading Railroad. If you pass GO, collect $200", 5),
+    new Card("chairman", "You have been elected Chairman of the Board. Pay each player $50", -50),
+    new Card("collect", "Your building loan matures. Collect $150", 150),
+];
+
+export const COMMUNITY_DECK: Card[] = [
+    new Card("advance-to", "Advance to GO (Collect $200)", 0),
+    new Card("collect", "Bank error in your favor. Collect $200", 200),
+    new Card("pay", "Doctor's fee. Pay $50", -50),
+    new Card("collect", "From sale of stock you get $50", 50),
+    new Card("get-out-of-jail", "Get Out of Jail Free", 1),
+    new Card("go-to-jail", "Go to Jail. Go directly to Jail, do not pass GO, do not collect $200", 10),
+    new Card("collect-from-players", "Grand Opera Night. Collect $50 from every player for opening night seats", 50),
+    new Card("collect", "Holiday fund matures. Receive $100", 100),
+    new Card("collect", "Income tax refund. Collect $20", 20),
+    new Card("collect-from-players", "It is your birthday. Collect $10 from every player", 10),
+    new Card("collect", "Life insurance matures. Collect $100", 100),
+    new Card("pay", "Pay hospital fees of $100", -100),
+    new Card("pay", "Pay school fees of $50", -50),
+    new Card("collect", "Receive $25 consultancy fee", 25),
+    new Card("repairs", "You are assessed for street repair. $40 per house. $115 per hotel", 40),
+    new Card("collect", "You have won second prize in a beauty contest. Collect $10", 10),
+    new Card("collect", "You inherit $100", 100),
+];
