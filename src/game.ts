@@ -1,12 +1,13 @@
-import { Player } from "./index.js";
+import { Tile, ToJail, BOARD_TILES } from "./index.js";
+import type { Player } from "./player.js";
 
 export class Game {
     private _currentPlayerIndex = 0;
     private _rounds = 0;
     private _currentPairCount = 0;
     private _playerList: Player[] = [];
+    private _board: Tile[] = [...BOARD_TILES];
 
-	
 
 	//======================================================================================================================================
 	// Strings
@@ -41,16 +42,48 @@ export class Game {
 	//======================================================================================================================================
 	// Lists 
 
-    //Player List
+    //Get player List
 	get playerList(): readonly Player[] {
 		return this._playerList;
 	}
+
+    //Get board from map.ts
+    get board(): readonly Tile[] {
+        return this._board;
+    }
+
+    // Get current player
+    get currentPlayer(): Player | undefined {
+        return this._playerList[this._currentPlayerIndex];
+    }
+
 
 	//======================================================================================================================================
 	// Methods
     
     addPlayer(player: Player): void {
         this._playerList.push(player);
+    }
+
+    getTilePlayerOn(position: number): Tile | undefined {
+        return this._board[position];
+    }
+
+    moveCurrentPlayer(steps: number): void {
+        const player = this.currentPlayer;
+        if (!player) return;
+
+        player.position += steps;
+        this.resolveTile(player);
+    }
+
+    resolveTile(player: Player): void {
+        const tile = this.getTilePlayerOn(player.position);
+
+        if (tile instanceof ToJail && tile.isGoToJail) {
+            tile.moveToJail(player);
+            this._currentPairCount = 0;
+        }
     }
 
     nextTurn(): void {

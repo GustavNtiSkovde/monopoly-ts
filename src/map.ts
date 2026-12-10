@@ -1,7 +1,7 @@
 import {
     Tile,
     CardTile,
-    JailTile,
+    ToJail,
     TaxTile,
     Street,
     Station,
@@ -29,7 +29,7 @@ export const BOARD_TILES: Tile[] = [
     new Street("connecticut-ave", "Connecticut Avenue", 120, 8, "light-blue"),
 
     // 10 - 19 (Left Column: Jail -> Free Parking)
-    new JailTile("jail", "Jail / Just Visiting"),
+    new ToJail("jail", "Jail / Just Visiting"),
     new Street("st-charles-place", "St. Charles Place", 140, 10, "pink"),
     new Util("electric-company", "Electric Company", 150, 4),
     new Street("states-ave", "States Avenue", 140, 10, "pink"),
@@ -53,7 +53,7 @@ export const BOARD_TILES: Tile[] = [
     new Street("marvin-gardens", "Marvin Gardens", 280, 24, "yellow"),
 
     // 30 - 39 (Right Column: Go To Jail -> Boardwalk)
-    new JailTile("go-to-jail", "Go To Jail"),
+    new ToJail("go-to-jail", "Go To Jail", true),
     new Street("pacific-ave", "Pacific Avenue", 300, 26, "green"),
     new Street("north-carolina-ave", "North Carolina Avenue", 300, 26, "green"),
     new CardTile("community-chest-3", "Community Chest", "community"),

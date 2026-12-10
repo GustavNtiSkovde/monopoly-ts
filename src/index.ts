@@ -3,4 +3,5 @@
 export * from './player.js';
 export * from './card.js';
 export * from './game.js';
+export * from './map.js'
 export * from './tile/index.js'
