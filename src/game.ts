@@ -1,4 +1,4 @@
-import { Tile, ToJail, BOARD_TILES } from "./index.js";
+import { Tile, ToJail, BOARD_TILES, Dice } from "./index.js";
 import type { Player } from "./player.js";
 
 export class Game {
