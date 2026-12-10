@@ -7,12 +7,21 @@ export class Game {
     private _currentPairCount = 0;
     private _playerList: Player[] = [];
     private _board: Tile[] = [...BOARD_TILES];
+    private _dice: Dice;
 
+    constructor(dice: Dice = new Dice()) {
+        this._dice = dice;
+    }
+
+    //======================================================================================================================================
+	// Classes
+
+    get dice(): Dice {
+        return this._dice;
+    }
 
 	//======================================================================================================================================
 	// Strings
-
-	
 
 	//======================================================================================================================================
 	// Numbers
@@ -38,7 +47,6 @@ export class Game {
 	//======================================================================================================================================
 	// Bools
 
-	
 	//======================================================================================================================================
 	// Lists 
 
@@ -57,7 +65,6 @@ export class Game {
         return this._playerList[this._currentPlayerIndex];
     }
 
-
 	//======================================================================================================================================
 	// Methods
     
@@ -69,12 +76,41 @@ export class Game {
         return this._board[position];
     }
 
-    moveCurrentPlayer(steps: number): void {
+    moveCurrentPlayer(steps: number, isPair = false): void {
         const player = this.currentPlayer;
         if (!player) return;
 
+        if (isPair) {
+            this._currentPairCount += 1;
+        } else {
+            this._currentPairCount = 0;
+        }
+
+        if (player.inJail) {
+            if (isPair || player.roundsInJail >= 3) {
+                player.inJail = false;
+                player.roundsInJail = 0;
+            } else {
+                player.roundsInJail += 1;
+                return;
+            }
+        } else if (this._currentPairCount >= 3) {
+            player.position = 10;
+            player.inJail = true;
+            player.roundsInJail = 0;
+            this._currentPairCount = 0;
+            return;
+        }
+
         player.position += steps;
         this.resolveTile(player);
+    }
+
+    rollAndMovePlayer(): number {
+        const steps = this._dice.rollDice();
+        const isPair = this._dice.pairCheck();
+        this.moveCurrentPlayer(steps, isPair);
+        return steps;
     }
 
     resolveTile(player: Player): void {
