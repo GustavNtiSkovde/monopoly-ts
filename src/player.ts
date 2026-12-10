@@ -140,14 +140,12 @@ export class Player {
 		
 	}
 
-	freeFromJail(): void {
+	freeFromJail(currentPairCount: number): void {
 		if (!this._inJail) {
-			if (this._roundsInJail >= 3) {
-				this._inJail == false
-			} // else if (Game.currentPairCount >= 1) {
-
-			//}
-				
+			if (this._roundsInJail >= 3 || currentPairCount >= 1 ) {
+				this._inJail = false;
+					this._roundsInJail = 0;
+			}
 		}		
 	}
 }
