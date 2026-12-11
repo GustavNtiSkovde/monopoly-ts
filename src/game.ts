@@ -1,4 +1,4 @@
-import { Tile, ToJail, BOARD_TILES, Dice, Bank } from "./index.js";
+import { Tile, ToJail, BOARD_TILES, Dice, Bank, TaxTile } from "./index.js";
 import type { Player } from "./player.js";
 
 export class Game {
@@ -125,6 +125,8 @@ export class Game {
         if (tile instanceof ToJail && tile.isGoToJail) {
             tile.moveToJail(player);
             this._currentPairCount = 0;
+        } else if (tile instanceof TaxTile) {
+            tile.chargeCurrentPlayer(player);
         }
     }
 
