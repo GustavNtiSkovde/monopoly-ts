@@ -1,9 +1,7 @@
-import { Game } from "./index.js";
-
 export class Player {
 	private readonly _id: string;
 	private _name: string;
-	private _balance: number;
+	private _balance = 2000;
 	private _debt = 0;
 	private _roundsInJail = 0;
 	private _position = 0;
@@ -12,10 +10,9 @@ export class Player {
 	private _propList: string[] = [];
 	private _savedCards: string[] = [];
 
-	constructor(id: string, name: string, startingCash = 1500) {
+	constructor(id: string, name: string) {
 		this._id = id;
 		this._name = name;
-		this._balance = startingCash;
 	}
 
 	//======================================================================================================================================
@@ -57,7 +54,7 @@ export class Player {
 
 	set balance(value: number) {
 		if (value < 0) {
-		throw new Error("Balance cannot be negative");
+			throw new Error("Balance cannot be negative");
 		}
 		this._balance = value;
 	}

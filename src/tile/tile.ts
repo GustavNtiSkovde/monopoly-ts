@@ -23,7 +23,7 @@ export abstract class Tile {
 
     set value(val: number) {
         if (val < 0) {
-        throw new Error("Tile value cannot be negative");
+            throw new Error("Tile value cannot be negative");
         }
         this._value = val;
     }

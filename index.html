@@ -7,13 +7,13 @@
         <link rel="stylesheet" href="/src/style.css" />
     </head>
     <body>
-        <h1>Monopoly</h1>
-        <div id="app">
-            <button id="roll-btn">Roll Dice</button>
-            <p id="status">Click Roll Dice to start!</p>
+        <h1 id="turn-header">Monopoly</h1>
+        <div id="controls">
+        <button id="roll-btn">Roll Dice</button>
+        <button id="end-turn-btn" disabled>End Turn</button>
         </div>
-
-        <!-- Usin vite to auto compile typescript for the web-->
+        <pre id="status"></pre>
+        <pre id="log"></pre>
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

@@ -1,4 +1,4 @@
-import { Tile, ToJail, BOARD_TILES, Dice } from "./index.js";
+import { Tile, ToJail, BOARD_TILES, Dice, Bank } from "./index.js";
 import type { Player } from "./player.js";
 
 export class Game {
@@ -8,9 +8,11 @@ export class Game {
     private _playerList: Player[] = [];
     private _board: Tile[] = [...BOARD_TILES];
     private _dice: Dice;
+    private _bank: Bank;
 
-    constructor(dice: Dice = new Dice()) {
+    constructor(dice: Dice = new Dice(), bank: Bank = new Bank()) {
         this._dice = dice;
+        this._bank = bank;
     }
 
     //======================================================================================================================================
@@ -100,6 +102,10 @@ export class Game {
             player.roundsInJail = 0;
             this._currentPairCount = 0;
             return;
+        }
+
+        if (player.position + steps >= this._board.length) {
+            this._bank.payPassGo(player);
         }
 
         player.position += steps;
