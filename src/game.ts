@@ -1,4 +1,4 @@
-import { Tile, ToJail, BOARD_TILES, Dice, Bank, TaxTile } from "./index.js";
+import { Tile, ToJail, BOARD_TILES, Dice, Bank, TaxTile, CardTile, Deck, CHANS_DECK, COMMUNITY_DECK } from "./index.js";
 import type { Player } from "./player.js";
 
 export class Game {
@@ -9,10 +9,17 @@ export class Game {
     private _board: Tile[] = [...BOARD_TILES];
     private _dice: Dice;
     private _bank: Bank;
+    private _chanceDeck: Deck;
+    private _communityChestDeck: Deck;
 
-    constructor(dice: Dice = new Dice(), bank: Bank = new Bank()) {
+    constructor(dice: Dice = new Dice(), bank: Bank = new Bank(),chanceDeck: Deck = new Deck("chance", [...CHANS_DECK]), communityChestDeck: Deck = new Deck("community-chest", [...COMMUNITY_DECK])) {
         this._dice = dice;
         this._bank = bank;
+        this._chanceDeck = chanceDeck;
+        this._communityChestDeck = communityChestDeck;
+
+        this._chanceDeck.shuffle();
+        this._communityChestDeck.shuffle();
     }
 
     //======================================================================================================================================
@@ -20,6 +27,18 @@ export class Game {
 
     get dice(): Dice {
         return this._dice;
+    }
+
+    get bank(): Bank{
+        return this._bank
+    }
+
+    get chanceDeck(): Deck {
+        return this._chanceDeck;
+    }
+
+    get communityChestDeck(): Deck {
+        return this._communityChestDeck;
     }
 
 	//======================================================================================================================================
@@ -127,6 +146,15 @@ export class Game {
             this._currentPairCount = 0;
         } else if (tile instanceof TaxTile) {
             tile.chargeCurrentPlayer(player);
+        } else if (tile instanceof CardTile) {
+            const deck = tile.deck === "chance" ? this._chanceDeck : this._communityChestDeck;
+            const card = deck.takeCard();
+
+            card.useCard(player, this);
+
+            if (card.cardType !== "get-out-of-jail") {
+                deck.returnCard(card);
+            }
         }
     }
 

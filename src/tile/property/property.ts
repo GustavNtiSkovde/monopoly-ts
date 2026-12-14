@@ -62,4 +62,8 @@ export class Property extends Tile {
         return true
     }
 
+    askToBuy(): boolean {
+        return true
+        
+    }
 }

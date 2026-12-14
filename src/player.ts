@@ -145,4 +145,15 @@ export class Player {
 			}
 		}		
 	}
+
+	addSavedCard(card: string): void {
+		this._savedCards.push(card);
+	}
+
+	removeSavedCard(card: string): boolean {
+		const index = this._savedCards.indexOf(card);
+		if (index === -1) return false;
+		this._savedCards.splice(index, 1);
+		return true;
+	}
 }
