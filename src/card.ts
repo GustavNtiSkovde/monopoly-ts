@@ -80,20 +80,26 @@ export class Card {
 	}
 
 	moveTo(player: Player, game: Game): void {
+		const fromPos = player.position;
 		const targetPos = this._value;
 		if (targetPos < player.position || (targetPos === 0 && player.position !== 0)) {
 			game.bank.payPassGo(player);
+			console.log(`[Card] ${player.name} passed GO while advancing to tile ${targetPos} (from ${fromPos})`);
 		}
 		player.position = targetPos;
+		console.log(`[Card] ${player.name} moved from ${fromPos} to ${player.position}: "${this._cardDescription}"`);
 		game.resolveTile(player);
 	}
 
 	moveRelative(player: Player, game: Game): void {
+		const fromPos = player.position;
 		player.position += this._value;
+		console.log(`[Card] ${player.name} moved ${this._value} spaces from ${fromPos} to ${player.position}: "${this._cardDescription}"`);
 		game.resolveTile(player);
 	}
 
 	moveToNearest(player: Player, game: Game): void {
+		const fromPos = player.position;
 		// Railroads: [5, 15, 25, 35], Utilities: [12, 28]
 		const targets = this._value === 12 ? [12, 28] : [5, 15, 25, 35];
 		const nextTarget = targets.find((pos) => pos > player.position) ?? targets[0];
@@ -101,34 +107,43 @@ export class Card {
 
 		if (nextTarget < player.position) {
 			game.bank.payPassGo(player);
+			console.log(`[Card] ${player.name} passed GO heading to nearest target ${nextTarget}`);
 		}
 		player.position = nextTarget;
+		console.log(`[Card] ${player.name} moved to nearest target from ${fromPos} to ${player.position}: "${this._cardDescription}"`);
 		game.resolveTile(player);
 	}
 
 	moneyPlayerHandler(player: Player, game: Game): void {
 		if (this._value > 0) {
 			game.bank.payCurrentPlayer(player, this._value);
+			console.log(`[Card] ${player.name} received $${this._value} (balance: $${player.balance}): "${this._cardDescription}"`);
 		} else if (this._value < 0) {
 			const cost = Math.abs(this._value);
 			if (player.balance >= cost) {
 				player.balance -= cost;
+				console.log(`[Card] ${player.name} paid $${cost} (balance: $${player.balance}): "${this._cardDescription}"`);
 			} else {
-				player.debt += cost - player.balance;
+				const shortfall = cost - player.balance;
+				player.debt += shortfall;
 				player.balance = 0;
+				console.log(`[Card] ${player.name} paid $${cost - shortfall} and took $${shortfall} debt (debt: $${player.debt}): "${this._cardDescription}"`);
 			}
 		}
 	}
 
 	sendToJail(player: Player, game: Game): void {
+		const fromPos = player.position;
 		player.position = 10;
 		player.inJail = true;
 		player.roundsInJail = 0;
 		game.currentPairCount = 0;
+		console.log(`[Card] ${player.name} sent to Jail from tile ${fromPos}: "${this._cardDescription}"`);
 	}
 
 	giveJailCard(player: Player): void {
 		player.addSavedCard(this._cardDescription);
+		console.log(`[Card] ${player.name} received saved card "${this._cardDescription}" (total saved: ${player.savedCards.length})`);
 	}
 
 	transferBetweenPlayers(player: Player, game: Game): void {
@@ -138,26 +153,29 @@ export class Card {
 			if (other.id === player.id || other.bankrupt) continue;
 
 			if (this._value > 0) {
-				// Collect from every other player
 				const paid = Math.min(other.balance, perPlayerAmount);
 				other.balance -= paid;
-				if (paid < perPlayerAmount) {
-					other.debt += perPlayerAmount - paid;
+				const shortfall = perPlayerAmount - paid;
+				if (shortfall > 0) {
+					other.debt += shortfall;
 				}
 				player.balance += paid;
+				console.log(`[Card] ${player.name} collected $${paid} from ${other.name} (shortfall/debt: $${shortfall}) for "${this._cardDescription}"`);
 			} else {
-				// Pay every other player (Chairman of the Board)
 				const paid = Math.min(player.balance, perPlayerAmount);
 				player.balance -= paid;
-				if (paid < perPlayerAmount) {
-					player.debt += perPlayerAmount - paid;
+				const shortfall = perPlayerAmount - paid;
+				if (shortfall > 0) {
+					player.debt += shortfall;
 				}
 				other.balance += paid;
+				console.log(`[Card] ${player.name} paid $${paid} to ${other.name} (shortfall/debt: $${shortfall}) for "${this._cardDescription}"`);
 			}
 		}
 	}
 
 	chargeRepairs(player: Player): void {
+		console.log(`[Card] Repairs triggered for ${player.name} (not yet calculated): "${this._cardDescription}"`);
 		void player;
 	}
 }
