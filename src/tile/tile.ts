@@ -1,3 +1,8 @@
+// NOTE: no runtime imports here. `import type` is erased at compile time,
+// so this file can never take part in an import cycle.
+import type { Player } from "../player.js";
+import type { Game } from "../game.js";
+
 export abstract class Tile {
     private readonly _id: string;
     private _name: string;
@@ -27,4 +32,7 @@ export abstract class Tile {
         }
         this._value = val;
     }
+
+    // Every tile decides for itself what happens when a player lands on it
+    abstract onLand(player: Player, game: Game): void;
 }

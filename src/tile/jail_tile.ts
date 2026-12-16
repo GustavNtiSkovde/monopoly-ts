@@ -1,22 +1,14 @@
-import { Tile, Player } from "../index.js";
+import { Tile } from "./tile.js";
+import type { Player } from "../player.js";
+import type { Game } from "../game.js";
 
-export class ToJail extends Tile {
-    private readonly _isGoToJail: boolean;
+export const JAIL_POSITION = 10;
 
-    constructor(id: string, name: string, isGoToJail = false) {
+// The "Jail / Just Visiting" corner. Landing here is harmless.
+export class JailTile extends Tile {
+    constructor(id = "jail", name = "Jail / Just Visiting") {
         super(id, name, 0);
-        this._isGoToJail = isGoToJail;
     }
 
-    get isGoToJail(): boolean {
-        return this._isGoToJail;
-    }
-
-    moveToJail(player: Player, jailPosition = 10): void {
-        if (!this._isGoToJail) return;
-
-        player.position = jailPosition;
-        player.inJail = true;
-        player.roundsInJail = 0;
-    }
+    override onLand(_player: Player, _game: Game): void {}
 }

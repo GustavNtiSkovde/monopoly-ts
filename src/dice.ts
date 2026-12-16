@@ -5,6 +5,19 @@ export class Dice {
     private _maxTotalVal = 12;
     private _dice1 = 0;
     private _dice2 = 0;
+    private _lastRollVal = 0;
+
+    get lastRoll(): number {
+        return this._lastRollVal;
+    }
+
+    set lastRoll(value: number) {
+        if (value < 0) {
+            throw new Error("Last roll cant be negative");
+        }
+
+        this._lastRollVal = value;
+    }
 
     private rollSingleDice(): number {
         return (
@@ -26,8 +39,8 @@ export class Dice {
         if (total < this._minTotalVal || total > this._maxTotalVal) {
             throw new Error("Dice total error");
         }
-
-        return total;
+        this._lastRollVal = total;
+        return this._lastRollVal;
     }
 
     pairCheck(): boolean {

@@ -1,3 +1,4 @@
+import type { Property } from "./index.js";
 export class Player {
 	private readonly _id: string;
 	private _name: string;
@@ -121,12 +122,27 @@ export class Player {
 		
 	}
 
-	buy(): void {
-
+	canPay(amount: number): boolean {
+		if (amount < 0) return false;
+		return !this._bankrupt && this._balance >= amount;
 	}
 
-	canPay(): void {
-		
+	addProperty(propertyId: string): void {
+		if (!this._propList.includes(propertyId)) {
+			this._propList.push(propertyId);
+		}
+	}
+
+	buy(property: Property): boolean {
+		const price = property.price;
+		if (property.owned || !this.canPay(price)) {
+			return false;
+		}
+
+		this.balance -= price;
+		property.ownerId = this._id;
+		this.addProperty(property.id);
+		return true;
 	}
 
 	sell(): void {

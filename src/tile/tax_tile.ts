@@ -1,11 +1,12 @@
-import { Tile } from "../index.js";
-import type { Player } from "../index.js";
+import { Tile } from "./tile.js";
+import type { Player } from "../player.js";
+import type { Game } from "../game.js";
 
 export class TaxTile extends Tile {
-    private _taxAmount: number;
+    private readonly _taxAmount: number;
 
     constructor(id: string, name: string, taxAmount: number) {
-        super(id, name);
+        super(id, name, 0);
         this._taxAmount = taxAmount;
     }
 
@@ -13,12 +14,16 @@ export class TaxTile extends Tile {
         return this._taxAmount;
     }
 
-    chargeCurrentPlayer(player: Player, amount: number = this._taxAmount): void{
+    override onLand(player: Player, _game: Game): void {
+        this.chargeCurrentPlayer(player);
+    }
+
+    chargeCurrentPlayer(player: Player, amount: number = this._taxAmount): void {
         if (amount <= 0) return;
 
         if (player.balance >= amount) {
             player.balance -= amount;
-        } else { // Put into debt value if cant pay
+        } else { // Put the rest into debt if they can't pay
             const shortfall = amount - player.balance;
             player.balance = 0;
             player.debt += shortfall;
