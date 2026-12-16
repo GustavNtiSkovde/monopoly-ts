@@ -23,7 +23,7 @@ export class TaxTile extends Tile {
 
         if (player.balance >= amount) {
             player.balance -= amount;
-        } else { // Put the rest into debt if they can't pay
+        } else {
             const shortfall = amount - player.balance;
             player.balance = 0;
             player.debt += shortfall;

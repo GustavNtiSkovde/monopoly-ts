@@ -1,16 +1,19 @@
 import { Game } from "./game.js";
 import { Player } from "./player.js";
+import { BoardRenderer } from "./ui/board_renderer.js";
 
 const game = new Game();
 setupPlayers(game);
 
-
+const boardEl = document.getElementById("board")!;
 const turnHeader = document.getElementById("turn-header")!;
+const diceEl = document.getElementById("dice")!;
 const rollBtn = document.getElementById("roll-btn") as HTMLButtonElement;
 const endTurnBtn = document.getElementById("end-turn-btn") as HTMLButtonElement;
 const statusEl = document.getElementById("status")!;
 const logEl = document.getElementById("log")!;
-console.log(game.playerList);
+
+const renderer = new BoardRenderer(game, boardEl);
 
 function setupPlayers(game: Game): void {
     const rawCount = prompt("How many players do you want to play against?");
@@ -38,16 +41,9 @@ function render(): void {
     const current = game.currentPlayer;
     if (!current) return;
 
-    turnHeader.textContent = `Round ${game.rounds + 1} — ${current.name}'s Turn`;
-
-    statusEl.textContent = game.playerList
-        .map((player, idx) => {
-            const tile = game.getTilePlayerOn(player.position);
-            const marker = idx === game.currentPlayerIndex ? "▶" : " ";
-            const jailTag = player.inJail ? ` [IN JAIL: ${player.roundsInJail}/3]` : "";
-            return `${marker} ${player.name} | Pos: ${player.position} (${tile?.name ?? "?"}) | $${player.balance}${jailTag}`;
-        })
-        .join("\n");
+    turnHeader.textContent = `Round ${game.rounds + 1} — ${current.name}'s turn`;
+    renderer.render();
+    renderer.renderPlayers(statusEl);
 }
 
 rollBtn.addEventListener("click", () => {
@@ -58,6 +54,7 @@ rollBtn.addEventListener("click", () => {
     const isPair = game.dice.pairCheck();
     const landedTile = game.getTilePlayerOn(player.position);
 
+    diceEl.textContent = `🎲 ${steps}${isPair ? " (double!)" : ""}`;
     appendLog(
         `${player.name} rolled ${steps}${isPair ? " (DOUBLE!)" : ""} -> ${landedTile?.name ?? "Unknown"} (pos ${player.position})`
     );
@@ -78,6 +75,7 @@ endTurnBtn.addEventListener("click", () => {
     game.nextTurn();
     rollBtn.disabled = false;
     endTurnBtn.disabled = true;
+    diceEl.textContent = "";
     appendLog(`--- Next turn: ${game.currentPlayer?.name} ---`);
     render();
 });

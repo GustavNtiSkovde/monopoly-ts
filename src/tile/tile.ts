@@ -1,5 +1,3 @@
-// NOTE: no runtime imports here. `import type` is erased at compile time,
-// so this file can never take part in an import cycle.
 import type { Player } from "../player.js";
 import type { Game } from "../game.js";
 
@@ -7,6 +5,7 @@ export abstract class Tile {
     private readonly _id: string;
     private _name: string;
     private _value: number;
+    private _imageUrl: string | null = null;
 
     constructor(id: string, name: string, value = 0) {
         this._id = id;
@@ -31,6 +30,14 @@ export abstract class Tile {
             throw new Error("Tile value cannot be negative");
         }
         this._value = val;
+    }
+
+    get imageUrl(): string | null {
+        return this._imageUrl;
+    }
+
+    set imageUrl(url: string | null) {
+        this._imageUrl = url;
     }
 
     // Every tile decides for itself what happens when a player lands on it

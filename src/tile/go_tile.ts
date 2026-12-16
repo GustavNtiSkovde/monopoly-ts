@@ -7,6 +7,5 @@ export class GoTile extends Tile {
         super(id, name, 0);
     }
 
-    // Passing GO is paid in Game.moveCurrentPlayer, landing on it does nothing extra
     override onLand(_player: Player, _game: Game): void {}
 }

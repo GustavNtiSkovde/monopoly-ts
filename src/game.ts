@@ -133,9 +133,11 @@ export class Game {
         }
 
         if (player.inJail) {
-            if (isPair || player.roundsInJail >= 3) {
+            if (isPair) {
                 player.inJail = false;
                 player.roundsInJail = 0;
+            } else if (player.roundsInJail >= 3) {
+                player.pay
             } else {
                 player.roundsInJail += 1;
                 return;

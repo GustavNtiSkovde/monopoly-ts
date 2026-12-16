@@ -7,13 +7,19 @@
         <link rel="stylesheet" href="/src/style.css" />
     </head>
     <body>
-        <h1 id="turn-header">Monopoly</h1>
-        <div id="controls">
-        <button id="roll-btn">Roll Dice</button>
-        <button id="end-turn-btn" disabled>End Turn</button>
-        </div>
-        <pre id="status"></pre>
-        <pre id="log"></pre>
+        <main id="board">
+            <section id="center">
+                <h1 id="turn-header"></h1>
+                <div id="dice"></div>
+                <div class="buttons">
+                    <button id="roll-btn">Roll dice</button>
+                    <button id="end-turn-btn" disabled>End turn</button>
+                </div>
+                <div id="status"></div>
+                <pre id="log"></pre>
+            </section>
+        </main>
+    
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

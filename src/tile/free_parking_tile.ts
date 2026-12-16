@@ -7,6 +7,5 @@ export class FreeParkingTile extends Tile {
         super(id, name, 0);
     }
 
-    // Nothing happens (a money pot could be added here as a house rule)
     override onLand(_player: Player, _game: Game): void {}
 }
