@@ -9,13 +9,20 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* 11x11 grid: bigger corners, 9 normal tiles between them */
+#app {
+    --board-size: min(96vmin, calc(100vw - 340px), 1000px);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
 #board {
     --cell: clamp(9px, 1.25vmin, 13px);
     display: grid;
     grid-template-columns: 1.5fr repeat(9, 1fr) 1.5fr;
     grid-template-rows: 1.5fr repeat(9, 1fr) 1.5fr;
-    width: min(96vmin, 1000px);
+    width: var(--board-size);
     aspect-ratio: 1;
     background: #cfe8d5;
     border: 3px solid #0b0b0b;
@@ -124,15 +131,67 @@ body {
 .player-card.bankrupt { opacity: .4; text-decoration: line-through; }
 .player-name { font-weight: 700; }
 
+/* ---------- Log panel (left of the board) ---------- */
+#log-panel {
+    flex: none;
+    width: 300px;
+    height: var(--board-size);   /* same height as the board */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: #111;
+    border-radius: 8px;
+    color: #cfd8dc;
+}
+
+#log-panel h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #fff;
+}
+
 #log {
     flex: 1;
     min-height: 0;
     margin: 0;
-    padding: 8px;
     overflow: auto;
-    background: #111;
-    color: #cfd8dc;
-    border-radius: 6px;
-    font-size: clamp(10px, 1.3vmin, 13px);
+    font-size: 13px;
     white-space: pre-wrap;
+}
+
+#offer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fff8d6;
+    border: 1px solid #b8860b;
+    border-radius: 6px;
+    font-size: clamp(12px, 1.6vmin, 15px);
+}
+#offer[hidden] { display: none; } 
+#offer button {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #2a9d8f;
+    color: #fff;
+    cursor: pointer;
+}
+#offer #decline-btn { background: #9aa5b1; }
+
+/* Narrow screens: log goes under the board */
+@media (max-width: 900px) {
+    #app {
+        --board-size: min(96vmin, 1000px);
+        flex-direction: column;
+        align-items: center;
+    }
+    #log-panel {
+        width: var(--board-size);
+        height: 200px;
+    }
 }

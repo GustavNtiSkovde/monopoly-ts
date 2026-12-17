@@ -7,19 +7,30 @@
         <link rel="stylesheet" href="/src/style.css" />
     </head>
     <body>
-        <main id="board">
-            <section id="center">
-                <h1 id="turn-header"></h1>
-                <div id="dice"></div>
-                <div class="buttons">
-                    <button id="roll-btn">Roll dice</button>
-                    <button id="end-turn-btn" disabled>End turn</button>
-                </div>
-                <div id="status"></div>
+        <div id="app">
+            <aside id="log-panel">
+                <h2>Game log</h2>
                 <pre id="log"></pre>
-            </section>
-        </main>
-    
+            </aside>
+
+            <main id="board">
+                <section id="center">
+                    <h1 id="turn-header"></h1>
+                    <div id="dice"></div>
+                    <div class="buttons">
+                        <button id="roll-btn">Roll dice</button>
+                        <button id="end-turn-btn" disabled>End turn</button>
+                        <div id="offer" hidden>
+                            <span id="offer-text"></span>
+                            <button id="buy-btn">Buy</button>
+                            <button id="decline-btn">Don't buy</button>
+                        </div>
+                    </div>
+                    <div id="status"></div>
+                </section>
+            </main>
+        </div>
+
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

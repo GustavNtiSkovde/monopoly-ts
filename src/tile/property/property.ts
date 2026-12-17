@@ -64,7 +64,7 @@ export abstract class Property extends Tile {
 
     override onLand(player: Player, game: Game): void {
         if (this._ownerId === null) {
-            this.askToBuy(player);
+            game.offerProperty(player, this);
             return;
         }
         if (this._ownerId === player.id || this._mortgaged) return;
@@ -81,33 +81,5 @@ export abstract class Property extends Tile {
             ownerProperties: game.propertiesOwnedBy(owner),
             diceRoll: game.dice.lastRoll,
         };
-    }
-
-    // TODO: move confirm() out of the domain into a PlayerController
-    askToBuy(player: Player): boolean {
-        if (this.owned || player.bankrupt) {
-            return false;
-        }
-
-        if (!player.canPay(this.price)) {
-            console.log(`[Property] ${player.name} cannot afford ${this.name} ($${this.price})`);
-            return false;
-        }
-
-        const wantsToBuy =
-            typeof confirm === "function"
-                ? confirm(`${player.name}, buy ${this.name} for $${this.price}?`)
-                : false;
-
-        if (!wantsToBuy) {
-            console.log(`[Property] ${player.name} declined ${this.name}`);
-            return false;
-        }
-
-        const bought = player.buy(this);
-        if (bought) {
-            console.log(`[Property] ${player.name} bought ${this.name} for $${this.price}`);
-        }
-        return bought;
     }
 }

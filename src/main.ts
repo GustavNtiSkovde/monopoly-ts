@@ -10,10 +10,17 @@ const turnHeader = document.getElementById("turn-header")!;
 const diceEl = document.getElementById("dice")!;
 const rollBtn = document.getElementById("roll-btn") as HTMLButtonElement;
 const endTurnBtn = document.getElementById("end-turn-btn") as HTMLButtonElement;
+const offerEl = document.getElementById("offer")!;
+const offerText = document.getElementById("offer-text")!;
+const buyBtn = document.getElementById("buy-btn") as HTMLButtonElement;
+const declineBtn = document.getElementById("decline-btn") as HTMLButtonElement;
 const statusEl = document.getElementById("status")!;
 const logEl = document.getElementById("log")!;
 
 const renderer = new BoardRenderer(game, boardEl);
+
+// true = the current player may roll (start of turn, or after a double)
+let canRoll = true;
 
 function setupPlayers(game: Game): void {
     const rawCount = prompt("How many players do you want to play against?");
@@ -37,6 +44,19 @@ function appendLog(message: string): void {
     logEl.textContent = `${message}\n${logEl.textContent}`;
 }
 
+// Buttons depend on: is there a buy offer waiting, and may the player still roll?
+function updateControls(): void {
+    const offer = game.pendingOffer;
+
+    offerEl.hidden = offer === null;
+    if (offer) {
+        offerText.textContent = `${offer.player.name}, buy ${offer.property.name} for $${offer.property.price}?`;
+    }
+
+    rollBtn.disabled = offer !== null || !canRoll;
+    endTurnBtn.disabled = offer !== null || canRoll;
+}
+
 function render(): void {
     const current = game.currentPlayer;
     if (!current) return;
@@ -44,11 +64,12 @@ function render(): void {
     turnHeader.textContent = `Round ${game.rounds + 1} — ${current.name}'s turn`;
     renderer.render();
     renderer.renderPlayers(statusEl);
+    updateControls();
 }
 
 rollBtn.addEventListener("click", () => {
     const player = game.currentPlayer;
-    if (!player) return;
+    if (!player || !canRoll || game.pendingOffer) return;
 
     const steps = game.rollAndMovePlayer();
     const isPair = game.dice.pairCheck();
@@ -59,22 +80,40 @@ rollBtn.addEventListener("click", () => {
         `${player.name} rolled ${steps}${isPair ? " (DOUBLE!)" : ""} -> ${landedTile?.name ?? "Unknown"} (pos ${player.position})`
     );
 
-    // If player rolled a double and wasn't sent to jail, let them roll again
-    if (isPair && !player.inJail && game.currentPairCount > 0) {
-        rollBtn.disabled = false;
-        endTurnBtn.disabled = true;
-    } else {
-        rollBtn.disabled = true;
-        endTurnBtn.disabled = false;
-    }
+    // A double lets the player roll again, unless they were sent to jail
+    canRoll = isPair && !player.inJail && game.currentPairCount > 0;
 
+    // The token is drawn first. If the tile is for sale, the Buy / Don't buy prompt appears with it.
+    render();
+});
+
+buyBtn.addEventListener("click", () => {
+    const offer = game.pendingOffer;
+    if (!offer) return;
+
+    const bought = game.acceptOffer();
+    appendLog(
+        bought
+            ? `${offer.player.name} bought ${offer.property.name} for $${offer.property.price}`
+            : `${offer.player.name} could not buy ${offer.property.name}`
+    );
+    render();
+});
+
+declineBtn.addEventListener("click", () => {
+    const offer = game.pendingOffer;
+    if (!offer) return;
+
+    game.declineOffer();
+    appendLog(`${offer.player.name} declined ${offer.property.name}`);
     render();
 });
 
 endTurnBtn.addEventListener("click", () => {
+    if (game.pendingOffer) return;
+
     game.nextTurn();
-    rollBtn.disabled = false;
-    endTurnBtn.disabled = true;
+    canRoll = true;
     diceEl.textContent = "";
     appendLog(`--- Next turn: ${game.currentPlayer?.name} ---`);
     render();

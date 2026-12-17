@@ -10,10 +10,17 @@ import type { Deck } from "./deck.js";
 import { createChanceDeck, createCommunityDeck } from "./carddeck.js";
 import type { JailFreeCard } from "./card/index.js";
 
+// A property the current player may buy. Ui shows after player "moves"
+export interface PropertyOffer {
+    readonly player: Player;
+    readonly property: Property;
+}
+
 export class Game {
     private _currentPlayerIndex = 0;
     private _rounds = 0;
     private _currentPairCount = 0;
+    private _pendingOffer: PropertyOffer | null = null;
     private _playerList: Player[] = [];
     private _board: Tile[] = createBoardTiles(); // fresh tiles for every game
     private _dice: Dice;
@@ -94,6 +101,11 @@ export class Game {
     // Get board created by map.ts
     get board(): readonly Tile[] {
         return this._board;
+    }
+
+    // The property waiting for a buy / don't buy decision (null if none)
+    get pendingOffer(): PropertyOffer | null {
+        return this._pendingOffer;
     }
 
     // Get current player
@@ -202,10 +214,35 @@ export class Game {
         deck.returnCard(card);
     }
 
+    // Called by Property.onLand. Only records the offer, the player decides afterwards.
+    offerProperty(player: Player, property: Property): void {
+        if (property.owned || player.bankrupt) return;
+
+        if (!player.canPay(property.price)) {
+            console.log(`[Game] ${player.name} cannot afford ${property.name} ($${property.price})`);
+            return;
+        }
+        this._pendingOffer = { player, property };
+    }
+
+    acceptOffer(): boolean {
+        const offer = this._pendingOffer;
+        if (!offer) return false;
+
+        this._pendingOffer = null;
+        return offer.player.buy(offer.property);
+    }
+
+    declineOffer(): void {
+        this._pendingOffer = null;
+        // TODO: start an auction here
+    }
+
     nextTurn(): void {
         if (this._playerList.length === 0) return;
         this._currentPlayerIndex = (this._currentPlayerIndex + 1) % this._playerList.length;
         this._currentPairCount = 0;
+        this._pendingOffer = null;
         if (this._currentPlayerIndex === 0) {
             this._rounds += 1;
         }
