@@ -73,7 +73,7 @@ export abstract class Property extends Tile {
         if (!owner || owner.bankrupt) return;
 
         const rent = this.rentCalc(this.buildRentContext(owner, game));
-        game.transfer(player, owner, rent);
+        player.pay(rent, owner);
     }
 
     protected buildRentContext(owner: Player, game: Game): RentContext {

@@ -6,8 +6,9 @@ import { JAIL_POSITION } from "./tile/index.js";
 import { createBoardTiles } from "./map.js";
 import { Dice } from "./dice.js";
 import { Bank } from "./bank.js";
-import { Deck } from "./deck.js";
-import { CHANS_DECK, COMMUNITY_DECK } from "./carddeck.js";
+import type { Deck } from "./deck.js";
+import { createChanceDeck, createCommunityDeck } from "./carddeck.js";
+import type { JailFreeCard } from "./card/index.js";
 
 export class Game {
     private _currentPlayerIndex = 0;
@@ -23,8 +24,8 @@ export class Game {
     constructor(
         dice: Dice = new Dice(),
         bank: Bank = new Bank(),
-        chanceDeck: Deck = new Deck("chance", [...CHANS_DECK]),
-        communityChestDeck: Deck = new Deck("community-chest", [...COMMUNITY_DECK])
+        chanceDeck: Deck = createChanceDeck(),
+        communityChestDeck: Deck = createCommunityDeck()
     ) {
         this._dice = dice;
         this._bank = bank;
@@ -133,11 +134,9 @@ export class Game {
         }
 
         if (player.inJail) {
-            if (isPair) {
+            if (isPair || player.roundsInJail >= 3) {
                 player.inJail = false;
                 player.roundsInJail = 0;
-            } else if (player.roundsInJail >= 3) {
-                player.pay
             } else {
                 player.roundsInJail += 1;
                 return;
@@ -178,27 +177,29 @@ export class Game {
         const deck = deckType === "chance" ? this._chanceDeck : this._communityChestDeck;
         const card = deck.takeCard();
 
-        card.useCard(player, this);
+        card.apply(player, this);
 
-        if (card.cardType !== "get-out-of-jail") {
+        if (card.returnsToDeck) {
             deck.returnCard(card);
         }
     }
 
-    // Placeholder until Player.pay() and bankruptcy handling exist.
-    // Whatever the payer can't afford becomes debt.
-    transfer(from: Player, to: Player, amount: number): void {
-        if (amount <= 0) return;
+    // Use a saved Get Out of Jail Free card: frees the player and returns the card to its own deck
+    useJailCard(player: Player): boolean {
+        if (!player.inJail) return false;
 
-        const paid = Math.min(from.balance, amount);
-        from.balance -= paid;
-        to.balance += paid;
+        const card = player.takeJailCard();
+        if (!card) return false;
 
-        const shortfall = amount - paid;
-        if (shortfall > 0) {
-            from.debt += shortfall;
-        }
-        console.log(`[Game] ${from.name} paid $${paid} to ${to.name}${shortfall > 0 ? ` (debt +$${shortfall})` : ""}`);
+        player.inJail = false;
+        player.roundsInJail = 0;
+        this.returnJailCard(card);
+        return true;
+    }
+
+    returnJailCard(card: JailFreeCard): void {
+        const deck = card.deckType === "chance" ? this._chanceDeck : this._communityChestDeck;
+        deck.returnCard(card);
     }
 
     nextTurn(): void {

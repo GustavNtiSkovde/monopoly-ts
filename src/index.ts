@@ -1,7 +1,7 @@
 // Import file aka barrel file 
 
 export * from './player.js';
-export * from './card.js';
+export * from './card/card.js';
 export * from './dice.js'
 export * from './bank.js';
 export * from './deck.js';

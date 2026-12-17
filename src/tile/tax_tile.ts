@@ -14,19 +14,7 @@ export class TaxTile extends Tile {
         return this._taxAmount;
     }
 
-    override onLand(player: Player, _game: Game): void {
-        this.chargeCurrentPlayer(player);
-    }
-
-    chargeCurrentPlayer(player: Player, amount: number = this._taxAmount): void {
-        if (amount <= 0) return;
-
-        if (player.balance >= amount) {
-            player.balance -= amount;
-        } else {
-            const shortfall = amount - player.balance;
-            player.balance = 0;
-            player.debt += shortfall;
-        }
+    override onLand(player: Player, game: Game): void {
+        player.pay(this._taxAmount, game.bank); // any shortfall becomes debt
     }
 }

@@ -1,175 +1,181 @@
-import type { Property } from "./index.js";
-export class Player {
-	private readonly _id: string;
-	private _name: string;
-	private _balance = 2000;
-	private _debt = 0;
-	private _roundsInJail = 0;
-	private _position = 0;
-	private _inJail = false;
-	private _bankrupt = false;
-	private _propList: string[] = [];
-	private _savedCards: string[] = [];
+import type { Property } from "./tile/index.js";
+import type { JailFreeCard } from "./card/index.js";
+import type { Payee } from "./payee.js";
 
-	constructor(id: string, name: string) {
-		this._id = id;
-		this._name = name;
-	}
+export class Player implements Payee {
+    private readonly _id: string;
+    private _name: string;
+    private _balance = 1500;
+    private _debt = 0;
+    private _roundsInJail = 0;
+    private _position = 0;
+    private _inJail = false;
+    private _bankrupt = false;
+    private _propList: string[] = [];
+    private _savedCards: JailFreeCard[] = [];
 
-	//======================================================================================================================================
-	// Strings
+    constructor(id: string, name: string) {
+        this._id = id;
+        this._name = name;
+    }
 
-	// Get only, should not change
-	get id(): string {
-		return this._id;
-	}
+    //======================================================================================================================================
+    // Strings
 
-	// Name
-	get name(): string {
-		return this._name;
-	}
+    get id(): string {
+        return this._id;
+    }
 
-	set name(value: string) {
-		if (value.trim().length === 0) {
-		throw new Error("Player name cannot be empty");
-		}
-		this._name = value.trim();
-	}
+    get name(): string {
+        return this._name;
+    }
 
-	//======================================================================================================================================
-	// Numbers
+    set name(value: string) {
+        if (value.trim().length === 0) {
+            throw new Error("Player name cannot be empty");
+        }
+        this._name = value.trim();
+    }
 
-	// Position (wraps around the 40-space board automatically)
-	get position(): number {
-		return this._position;
-	}
+    //======================================================================================================================================
+    // Numbers
 
-	set position(value: number) {
-		this._position = ((value % 40) + 40) % 40;
-	}
+    // Position (wraps around the 40-space board automatically)
+    get position(): number {
+        return this._position;
+    }
 
-	// Balance
-	get balance(): number {
-		return this._balance;
-	}
+    set position(value: number) {
+        this._position = ((value % 40) + 40) % 40;
+    }
 
-	set balance(value: number) {
-		if (value < 0) {
-			throw new Error("Balance cannot be negative");
-		}
-		this._balance = value;
-	}
+    get balance(): number {
+        return this._balance;
+    }
 
-	// Debt
-	get debt(): number {
-		return this._debt;
-	}
+    set balance(value: number) {
+        if (value < 0) {
+            throw new Error("Balance cannot be negative");
+        }
+        this._balance = value;
+    }
 
-	set debt(value: number) {
-		if (value < 0) {
-			throw new Error("Debt cannot be negative")
-		}
-		this._debt = value
-	}
+    get debt(): number {
+        return this._debt;
+    }
 
-	// RoundsInJail
-	get roundsInJail(): number {
-		return this._roundsInJail;
-	}
+    set debt(value: number) {
+        if (value < 0) {
+            throw new Error("Debt cannot be negative");
+        }
+        this._debt = value;
+    }
 
-	set roundsInJail(value: number) {
-		if (value < 0) {
-			throw new Error("RoundsInJail cannot be negative")
-		}
-		this._roundsInJail = value
-	}
-	//======================================================================================================================================
-	// Bools
+    get roundsInJail(): number {
+        return this._roundsInJail;
+    }
 
-	// Jail status
-	get inJail(): boolean {
-		return this._inJail;
-	}
+    set roundsInJail(value: number) {
+        if (value < 0) {
+            throw new Error("RoundsInJail cannot be negative");
+        }
+        this._roundsInJail = value;
+    }
 
-	set inJail(value: boolean) {
-		this._inJail = value;
-	}
+    //======================================================================================================================================
+    // Bools
 
-	// Bankrupt status
-	get bankrupt(): boolean {
-		return this._bankrupt;
-	}
+    get inJail(): boolean {
+        return this._inJail;
+    }
 
-	set bankrupt(value: boolean) {
-		this._bankrupt = value;
-	}
-	//======================================================================================================================================
-	// Lists 
+    set inJail(value: boolean) {
+        this._inJail = value;
+    }
 
-	//Property List
-	get propList(): readonly string[] {
-		return this._propList;
-	}
+    get bankrupt(): boolean {
+        return this._bankrupt;
+    }
 
-	//Saved Cards List
-	get savedCards(): readonly string[] {
-		return this._savedCards;
-	}
+    set bankrupt(value: boolean) {
+        this._bankrupt = value;
+    }
 
-	//======================================================================================================================================
-	// Methods
-	pay(amount: number): void {
+    //======================================================================================================================================
+    // Lists
+
+    get propList(): readonly string[] {
+        return this._propList;
+    }
+
+    get savedCards(): readonly JailFreeCard[] {
+        return this._savedCards;
+    }
+
+    //======================================================================================================================================
+    // Methods
 		
-	}
+    // Pays as much as possible, turns the rest into debt and returns the shortfall
+    pay(amount: number, payee?: Payee): number {
+        if (amount <= 0 || this._bankrupt) return 0;
 
-	canPay(amount: number): boolean {
-		if (amount < 0) return false;
-		return !this._bankrupt && this._balance >= amount;
-	}
+        const paid = Math.min(this._balance, amount);
+        this.balance -= paid;
+        payee?.receive(paid);
 
-	addProperty(propertyId: string): void {
-		if (!this._propList.includes(propertyId)) {
-			this._propList.push(propertyId);
-		}
-	}
+        const shortfall = amount - paid;
+        if (shortfall > 0) {
+            this.debt += shortfall;
+        }
+        return shortfall;
+    }
 
-	buy(property: Property): boolean {
-		const price = property.price;
-		if (property.owned || !this.canPay(price)) {
-			return false;
-		}
+    receive(amount: number): void {
+        if (amount > 0) {
+            this.balance += amount;
+        }
+    }
 
-		this.balance -= price;
-		property.ownerId = this._id;
-		this.addProperty(property.id);
-		return true;
-	}
+    canPay(amount: number): boolean {
+        if (amount < 0) return false;
+        return !this._bankrupt && this._balance >= amount;
+    }
 
-	sell(): void {
-		
-	}
+    addProperty(propertyId: string): void {
+        if (!this._propList.includes(propertyId)) {
+            this._propList.push(propertyId);
+        }
+    }
 
-	useCard(): void {
-		
-	}
+    buy(property: Property): boolean {
+        const price = property.price;
+        if (property.owned || !this.canPay(price)) {
+            return false;
+        }
 
-	freeFromJail(currentPairCount: number): void {
-		if (this._inJail) {
-			if (this._roundsInJail >= 3 || currentPairCount >= 1 ) {
-				this._inJail = false;
-				this._roundsInJail = 0;
-			}
-		}		
-	}
+        this.balance -= price;
+        property.ownerId = this._id;
+        this.addProperty(property.id);
+        return true;
+    }
 
-	addSavedCard(card: string): void {
-		this._savedCards.push(card);
-	}
+    sell(): void {}
 
-	removeSavedCard(card: string): boolean {
-		const index = this._savedCards.indexOf(card);
-		if (index === -1) return false;
-		this._savedCards.splice(index, 1);
-		return true;
-	}
+    freeFromJail(currentPairCount: number): void {
+        if (this._inJail) {
+            if (this._roundsInJail >= 3 || currentPairCount >= 1) {
+                this._inJail = false;
+                this._roundsInJail = 0;
+            }
+        }
+    }
+
+    addSavedCard(card: JailFreeCard): void {
+        this._savedCards.push(card);
+    }
+
+    // Removes and returns one saved Get Out of Jail Free card (Game puts it back in its deck)
+    takeJailCard(): JailFreeCard | undefined {
+        return this._savedCards.shift();
+    }
 }

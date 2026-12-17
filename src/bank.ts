@@ -1,18 +1,15 @@
-import type { Player } from './index.js';
-export class Bank {
+import type { Player } from "./player.js";
+import type { Payee } from "./payee.js";
+
+export class Bank implements Payee {
     private _passGoVal = 200;
     private _payOutVal = 0;
     private _houseLimit = 30;
 
     //======================================================================================================================================
-	// Strings
+    // Numbers
 
-    
-
-	//======================================================================================================================================
-	// Numbers
-
-	get passGoVal(): number {
+    get passGoVal(): number {
         return this._passGoVal;
     }
 
@@ -30,25 +27,18 @@ export class Bank {
     get houseLimit(): number {
         return this._houseLimit;
     }
-	//======================================================================================================================================
-	// Bools
 
-	
-	//======================================================================================================================================
-	// Lists 
+    //======================================================================================================================================
+    // Methods
 
-
-	//======================================================================================================================================
-	// Methods
+    // The bank has unlimited money, so what is paid to it just leaves the game
+    receive(_amount: number): void {}
 
     payCurrentPlayer(player: Player, amount = this._payOutVal): void {
-        if (amount > 0 ) {
-            player.balance += amount;
-        }
+        player.receive(amount);
     }
 
     payPassGo(player: Player): void {
         this.payCurrentPlayer(player, this._passGoVal);
     }
-
 }
